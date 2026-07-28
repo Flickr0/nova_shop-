@@ -1,0 +1,189 @@
+.transition-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  padding: 6vh 4vw;
+  pointer-events: none;
+  opacity: 0;
+  overflow: hidden;
+  transition: opacity .4s ease;
+  will-change: opacity, background;
+}
+
+.transition-overlay.is-active {
+  opacity: 1;
+}
+
+.tr-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 60% 40% at 50% 50%, rgba(255,215,140,.04) 0%, transparent 70%);
+  opacity: var(--tr-glow-op, 0);
+  transition: opacity .4s ease;
+}
+
+.tr-timeline-label {
+  position: absolute;
+  top: 2.2vh;
+  left: 4vw;
+  font: 500 .65rem/1 system-ui, sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: rgba(255,255,245,.35);
+  opacity: var(--tr-label-op, 0);
+  transition: opacity .5s ease;
+}
+
+.tr-timeline-label::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -.4em;
+  width: 2.4em;
+  height: 1px;
+  background: rgba(255,255,245,.18);
+}
+
+.tr-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+  flex: 0 0 auto;
+  height: var(--tr-h, 9%);
+  margin-top: -1px;
+  border-top: 1px solid rgba(255,255,245,.04);
+  transform: translateX(var(--tr-tx, 0vw));
+  will-change: transform;
+}
+
+.tr-track--audio {
+  border-top-color: rgba(255,255,245,.07);
+}
+
+.tr-track--audio .tr-label {
+  color: rgba(200,210,180,.5);
+}
+
+.tr-label {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 600 .55rem/1 ui-monospace, monospace;
+  letter-spacing: .02em;
+  color: rgba(255,255,245,.25);
+  width: 2.2vw;
+  text-align: right;
+  padding-right: .6vw;
+  flex-shrink: 0;
+  z-index: 2;
+}
+
+.tr-clips {
+  position: relative;
+  margin-left: 2.8vw;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.tr-clip {
+  position: absolute;
+  top: 10%;
+  height: 80%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 .35vw;
+  background: rgba(255,255,245,.03);
+  border: 1px solid rgba(255,255,245,.06);
+  border-radius: 2px;
+  overflow: hidden;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background .2s ease, border-color .2s ease;
+}
+
+.tr-clip:hover {
+  background: rgba(255,255,245,.07);
+  border-color: rgba(255,255,245,.14);
+}
+
+.tr-clip__name {
+  font: 500 .5rem/1.2 ui-monospace, monospace;
+  color: rgba(255,255,245,.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tr-clip__tc {
+  font: 400 .4rem/1 ui-monospace, monospace;
+  color: rgba(255,255,245,.25);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: .15em;
+}
+
+.tr-clip__fx {
+  font: 500 .45rem/1 ui-monospace, monospace;
+  color: rgba(255,215,140,.5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: .1em;
+}
+
+.tr-clip__keys {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tr-clip__keys i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255,215,140,.25);
+}
+
+.tr-clip__cut {
+  position: absolute;
+  inset: 0;
+  border-left: 1px solid rgba(255,255,245,.08);
+  border-right: 1px solid rgba(255,255,245,.08);
+}
+
+.tr-clip__trim {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(255,255,245,.12);
+}
+
+.tr-wave {
+  position: absolute;
+  inset: 0;
+  width: calc(100% - 2.8vw);
+  left: 2.8vw;
+  height: 100%;
+  pointer-events: none;
+  opacity: .15;
+}
+
+.tr-wave polyline {
+  stroke: var(--tr-c, rgba(255,255,245,.2));
+  stroke-width: .3;
+}

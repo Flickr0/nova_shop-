@@ -1,0 +1,31 @@
+import { Editor } from './editor.js';
+import { initHeroFabric } from './hero.js';
+import { EndingExperience } from './ending.js';
+import { OrbitalShowcase } from './orbital.js';
+import { PricingExperience } from './pricing.js';
+import { ProjectsExperience } from './projects.js';
+import { ProjectsTransition } from './projectsTransition.js';
+import { SceneManager } from './sceneManager.js';
+import { ScrollEngine } from './scrollEngine.js';
+import { WorkspaceCanvas } from './workspace.js';
+import { initSmoothScroll } from './smoothScroll.js';
+import { TransitionManager } from './transitionManager.js';
+
+const stage = document.querySelector('.stage');
+const scene = new SceneManager();
+const transition = new TransitionManager(stage);
+const editor = new Editor(stage);
+const projectsTransition = new ProjectsTransition(stage);
+initSmoothScroll();
+new OrbitalShowcase(document.querySelector('.orbital'));
+initHeroFabric(document.querySelector('.fabric'), () => scene.state.hero);
+new ScrollEngine(document.querySelector('.transition'), state => {
+  const current = scene.update(state);
+  transition.render(current.hero);
+  editor.render(current.editor);
+  projectsTransition.render(current.editorExit);
+});
+new ProjectsExperience(document.querySelector('.projects'));
+new PricingExperience(document.querySelector('.pricing'));
+new WorkspaceCanvas(document.querySelector('.ws-world'));
+new EndingExperience(document.querySelector('.ending'));

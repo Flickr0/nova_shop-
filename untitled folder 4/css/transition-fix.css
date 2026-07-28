@@ -1,0 +1,2 @@
+.clapper,.project-portal{visibility:hidden}
+.stage.is-clapper-visible .clapper,.stage.is-project-portal-visible .project-portal{visibility:visible}

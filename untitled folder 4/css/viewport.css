@@ -1,0 +1,2 @@
+/* Desktop browsers can report a reduced `svh` while their visible viewport is taller. */
+@media (min-width:681px){.stage,.projects__stage{height:100vh}.project-stack{height:min(88vh,53rem)}}

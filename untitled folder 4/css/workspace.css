@@ -1,0 +1,643 @@
+/* ═══════════════════════════════════════════════════════════
+   INFINITE CREATIVE CANVAS — Dense Editorial Production Map
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Viewport & Sticky Camera ── */
+.ws-world {
+  position: relative;
+  height: 800vh;
+  background: #090909;
+}
+.ws-camera {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+.ws-canvas {
+  position: relative;
+  height: 800vh;
+  will-change: transform;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BACKGROUND — Grid + Blueprint
+   ═══════════════════════════════════════════════════════════ */
+.ws-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.ws-bg__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,241,218,.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,241,218,.028) 1px, transparent 1px);
+  background-size: 4rem 4rem;
+}
+.ws-bg__grid--fine {
+  background-size: 1rem 1rem;
+  background-image:
+    linear-gradient(rgba(255,241,218,.012) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,241,218,.012) 1px, transparent 1px);
+}
+.ws-bg__marks { position: absolute; inset: 0; }
+.ws-bg__coord {
+  position: absolute;
+  font-family: "DM Mono", monospace;
+  font-size: .42rem;
+  letter-spacing: .08em;
+  color: rgba(255,241,218,.08);
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.ws-bg__reg {
+  position: absolute;
+  width: .7rem; height: .7rem;
+  border: 1px solid rgba(255,241,218,.04);
+}
+.ws-bg__reg::before {
+  content: ""; position: absolute;
+  top: 50%; left: -2px; right: -2px;
+  height: 1px; background: rgba(255,241,218,.04);
+  transform: translateY(-50%);
+}
+.ws-bg__reg::after {
+  content: ""; position: absolute;
+  left: 50%; top: -2px; bottom: -2px;
+  width: 1px; background: rgba(255,241,218,.04);
+  transform: translateX(-50%);
+}
+.ws-bg__cross {
+  position: absolute; width: .9rem; height: .9rem;
+}
+.ws-bg__cross::before {
+  content: ""; position: absolute;
+  top: 50%; left: 0; right: 0;
+  height: 1px; background: rgba(255,241,218,.035);
+  transform: translateY(-50%);
+}
+.ws-bg__cross::after {
+  content: ""; position: absolute;
+  left: 50%; top: 0; bottom: 0;
+  width: 1px; background: rgba(255,241,218,.035);
+  transform: translateX(-50%);
+}
+.ws-bg__hline {
+  position: absolute; left: 2rem; right: 2rem;
+  height: 1px; background: rgba(255,241,218,.02);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PRIMARY SVG ROUTE
+   ═══════════════════════════════════════════════════════════ */
+.ws-route {
+  position: absolute; inset: 0; z-index: 1;
+  width: 100%; height: 100%; pointer-events: none;
+}
+.ws-route__path {
+  vector-effect: non-scaling-stroke;
+}
+.ws-route__glow { opacity: .5; }
+
+/* ═══════════════════════════════════════════════════════════
+   NODES — Each stage anchored to the path
+   ═══════════════════════════════════════════════════════════ */
+.ws-node {
+  position: absolute;
+  top: var(--y); left: var(--x);
+  width: 0; height: 0;
+  z-index: 3;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+.ws-node__dot {
+  position: absolute;
+  width: .6rem; height: .6rem;
+  border-radius: 50%;
+  background: rgba(255,241,218,.18);
+  border: 1px solid rgba(255,241,218,.1);
+  transform: translate(-50%, -50%);
+}
+
+/* ── Labels ── */
+.ws-node__num {
+  position: absolute;
+  font-family: "DM Mono", monospace;
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  font-weight: 400;
+  color: rgba(255,241,218,.1);
+  letter-spacing: -.02em;
+  white-space: nowrap;
+}
+.ws-node__title {
+  position: absolute;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(1.4rem, 1.9vw, 1.7rem);
+  font-weight: 500;
+  color: var(--ink);
+  margin: 0;
+  white-space: nowrap;
+  letter-spacing: -.01em;
+}
+
+/* ── Primary Panel ── */
+.ws-panel {
+  position: absolute;
+  padding: 1.4rem 1.5rem;
+  border: 1px solid rgba(255,241,218,.07);
+  border-radius: .35rem;
+  background: rgba(255,241,218,.015);
+  backdrop-filter: blur(2px);
+}
+.ws-panel p {
+  margin: 0 0 .6rem;
+  font-size: clamp(.72rem, .85vw, .85rem);
+  color: var(--quiet);
+  line-height: 1.55;
+}
+.ws-panel__tags {
+  display: flex; flex-wrap: wrap;
+  gap: .3rem .6rem;
+}
+.ws-panel__tags span {
+  font-family: "DM Mono", monospace;
+  font-size: .4rem;
+  letter-spacing: .07em;
+  color: rgba(255,241,218,.17);
+  text-transform: uppercase;
+}
+
+/* ── Timeline inside panel ── */
+.ws-panel__tl { position: relative; margin-bottom: .6rem; }
+.ws-panel__tl-track {
+  display: flex; align-items: center;
+  gap: .5rem; margin-bottom: .25rem;
+  font-family: "DM Mono", monospace;
+  font-size: .38rem; color: rgba(255,241,218,.12);
+}
+.ws-panel__tl-lbl { width: 1.6rem; flex-shrink: 0; }
+.ws-panel__tl-bar {
+  position: relative; flex: 1;
+  height: .8rem;
+  background: rgba(255,241,218,.025);
+  border-radius: .08rem; overflow: hidden;
+}
+.ws-panel__tl-bar i {
+  position: absolute; top: .08rem; bottom: .08rem;
+  border-radius: .04rem;
+  background: linear-gradient(100deg, #9b735e88, #c49a7288);
+}
+.ws-panel__tl-wave {
+  background: repeating-linear-gradient(90deg, rgba(137,153,142,.12) 0 1px, transparent 1px 3px);
+}
+.ws-panel__tl-ph {
+  position: absolute; bottom: 0;
+  width: 1px; height: 1rem;
+  background: #e0ba8f;
+  box-shadow: 0 0 .25rem rgba(224,186,143,.35);
+  pointer-events: none; z-index: 2;
+}
+.ws-panel__tl-ph::before {
+  content: ""; position: absolute;
+  left: -.18rem; width: .36rem; height: .26rem;
+  background: #e0ba8f;
+  border-radius: 0 0 .1rem .1rem;
+  top: -.26rem;
+}
+.ws-panel__tl-ruler {
+  display: flex; justify-content: space-between;
+  margin-top: .2rem;
+  font-family: "DM Mono", monospace;
+  font-size: .32rem; color: rgba(255,241,218,.08);
+}
+
+/* ── Waveform inside panel ── */
+.ws-panel__wave {
+  display: flex; align-items: center;
+  gap: 1px; height: 2rem; margin-bottom: .6rem;
+}
+.ws-panel__wave i {
+  flex: 1; min-width: 1px;
+  background: rgba(255,241,218,.07);
+  border-radius: .02rem;
+  height: 30%; align-self: center;
+}
+.ws-panel__wave i:nth-child(odd) { height: 55%; align-self: flex-start; }
+.ws-panel__wave i:nth-child(3n) { height: 70%; align-self: flex-end; }
+.ws-panel__wave i:nth-child(5n+2) { height: 20%; align-self: center; }
+
+/* ── Supporting Notes ── */
+.ws-note {
+  position: absolute;
+  padding: .7rem .8rem;
+  border-left: 1px solid rgba(255,241,218,.07);
+  background: rgba(255,241,218,.006);
+}
+.ws-note__label {
+  display: block;
+  font-family: "DM Mono", monospace;
+  font-size: .4rem;
+  letter-spacing: .1em;
+  color: rgba(255,241,218,.22);
+  text-transform: uppercase;
+  margin-bottom: .2rem;
+}
+.ws-note p {
+  margin: 0;
+  font-size: clamp(.5rem, .6vw, .6rem);
+  color: var(--quiet);
+  line-height: 1.45;
+}
+
+/* ── Connector Lines ── */
+.ws-node__lines {
+  position: absolute; z-index: -1; pointer-events: none;
+}
+.ws-node__lines path {
+  fill: none; stroke: rgba(255,241,218,.035); stroke-width: 1;
+}
+
+/* ── Micro Annotations ── */
+.ws-annot {
+  position: absolute;
+  font-family: "DM Mono", monospace;
+  font-size: .38rem;
+  letter-spacing: .05em;
+  color: rgba(255,241,218,.1);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ── Connection Labels ── */
+.ws-conn-label {
+  position: absolute;
+  font-family: "DM Mono", monospace;
+  font-size: .34rem;
+  letter-spacing: .12em;
+  color: rgba(255,241,218,.05);
+  text-transform: uppercase;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DECORATIVE ELEMENTS
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Sketches / Decorative containers ── */
+.ws-sketch {
+  position: absolute;
+  pointer-events: none;
+  opacity: .5;
+}
+.ws-sketch--sticky {
+  padding: .4rem .5rem;
+  border: 1px solid rgba(255,241,218,.05);
+  border-radius: .15rem;
+  background: rgba(255,241,218,.01);
+  min-width: 6rem;
+  opacity: .45;
+}
+.ws-sketch--sticky span {
+  display: block;
+  font-family: "DM Mono", monospace;
+  font-size: .35rem;
+  letter-spacing: .06em;
+  color: rgba(255,241,218,.2);
+  text-transform: uppercase;
+  margin-bottom: .15rem;
+}
+.ws-sketch--sticky p {
+  margin: 0;
+  font-size: .42rem;
+  color: rgba(255,241,218,.12);
+  line-height: 1.4;
+}
+.ws-sketch__label {
+  font-family: "DM Mono", monospace;
+  font-size: .34rem;
+  color: rgba(255,241,218,.1);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.ws-sketch__line {
+  display: block; height: 1px;
+  background: rgba(255,241,218,.06);
+  margin-bottom: .15rem;
+}
+
+/* ── Thumbnail grids ── */
+.ws-thumb {
+  position: absolute; display: flex; gap: .25rem;
+  pointer-events: none; opacity: .45;
+}
+.ws-thumb__box {
+  width: 1.8rem; height: 1rem;
+  border-radius: .08rem;
+  border: 1px solid rgba(255,241,218,.03);
+}
+.ws-thumb__box--vid { width: 2.4rem; height: 1.35rem; }
+
+/* ── Flow arrows ── */
+.ws-flowarrow {
+  position: absolute; pointer-events: none; opacity: .4;
+}
+.ws-flowarrow svg { display: block; width: 5rem; height: auto; }
+
+/* ── Film strip ── */
+.ws-filmstrip {
+  position: absolute; display: flex; gap: .15rem;
+  pointer-events: none; opacity: .35;
+}
+.ws-filmstrip i {
+  display: block; width: .6rem; height: .45rem;
+  border: 1px solid rgba(255,241,218,.06);
+  border-radius: .04rem;
+  background: rgba(255,241,218,.015);
+}
+
+/* ── Drive indicator ── */
+.ws-drive {
+  position: absolute; display: flex;
+  align-items: center; gap: .3rem;
+  padding: .3rem .4rem;
+  border: 1px solid rgba(255,241,218,.03);
+  border-radius: .12rem;
+  pointer-events: none; opacity: .4;
+}
+.ws-drive i {
+  width: .5rem; height: .5rem;
+  border: 1px solid rgba(255,241,218,.08);
+  border-radius: .04rem;
+}
+.ws-drive span {
+  font-family: "DM Mono", monospace;
+  font-size: .34rem;
+  color: rgba(255,241,218,.12);
+  white-space: nowrap;
+}
+
+/* ── Markers ── */
+.ws-markers {
+  display: flex; gap: .2rem; align-items: center;
+}
+.ws-markers i {
+  width: .08rem; height: .35rem;
+  background: rgba(224,186,143,.15);
+  border-radius: .02rem;
+}
+
+/* ── Badges ── */
+.ws-badge {
+  font-family: "DM Mono", monospace;
+  font-size: .35rem;
+  letter-spacing: .12em;
+  color: rgba(255,241,218,.1);
+  text-transform: uppercase;
+  border: 1px solid rgba(255,241,218,.04);
+  padding: .15rem .3rem;
+  border-radius: .08rem;
+  white-space: nowrap;
+}
+.ws-badge--done {
+  border-color: rgba(224,186,143,.1);
+  color: rgba(224,186,143,.2);
+}
+
+/* ── EQ graph ── */
+.ws-eq {
+  display: flex; gap: .08rem; align-items: flex-end;
+  height: 2rem;
+}
+.ws-eq span {
+  flex: 1; min-width: .3rem;
+  background: rgba(255,241,218,.05);
+  border-radius: .04rem .04rem 0 0;
+}
+
+/* ── Stereo indicator ── */
+.ws-stereo {
+  display: flex; align-items: center; gap: .15rem;
+}
+.ws-stereo i {
+  width: .4rem; height: .4rem;
+  border-radius: 50%;
+  border: 1px solid rgba(255,241,218,.06);
+  background: rgba(255,241,218,.015);
+}
+.ws-stereo span {
+  font-family: "DM Mono", monospace;
+  font-size: .32rem;
+  color: rgba(255,241,218,.08);
+}
+
+/* ── Color wheel ── */
+.ws-cwheel {
+  position: relative;
+  width: 4.5rem; height: 4.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #1a1c1d, #0d0e0f);
+  border: 1px solid rgba(255,241,218,.04);
+}
+.ws-cwheel__ring {
+  position: absolute; inset: .7rem;
+  border-radius: 50%;
+  border: 1px solid rgba(255,241,218,.06);
+}
+.ws-cwheel__ring i {
+  position: absolute;
+  width: .4rem; height: .4rem;
+  border-radius: 50%;
+  border: 1px solid rgba(255,241,218,.03);
+}
+.ws-cwheel__ring i:nth-child(1) { top: -.2rem; left: 50%; transform: translateX(-50%); background: rgba(220,180,140,.08); }
+.ws-cwheel__ring i:nth-child(2) { right: -.2rem; top: 50%; transform: translateY(-50%); background: rgba(140,180,220,.08); }
+.ws-cwheel__ring i:nth-child(3) { bottom: -.2rem; left: 50%; transform: translateX(-50%); background: rgba(140,220,180,.08); }
+.ws-cwheel__dot {
+  position: absolute;
+  width: .35rem; height: .35rem;
+  border-radius: 50%;
+  background: #e0ba8f;
+  box-shadow: 0 0 .35rem rgba(224,186,143,.3);
+  transform: translate(-50%, -50%);
+}
+
+/* ── Grade swatches ── */
+.ws-swatches {
+  display: flex; gap: .2rem;
+}
+.ws-swatches i {
+  width: 1rem; height: 1rem;
+  border-radius: .1rem;
+  background: var(--bg);
+  border: 1px solid rgba(255,241,218,.03);
+}
+
+/* ── Keyframe grid ── */
+.ws-kf-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .15rem;
+}
+.ws-kf-grid i {
+  width: .4rem; height: .4rem;
+  border-radius: 50%;
+  border: 1px solid rgba(255,241,218,.1);
+  background: rgba(255,241,218,.015);
+}
+.ws-kf-grid i:nth-child(2n) { border-color: rgba(224,186,143,.15); background: rgba(224,186,143,.025); }
+
+/* ── Motion path ── */
+.ws-mpath svg { display: block; width: 5rem; height: auto; }
+
+/* ── Progress bars ── */
+.ws-progress {
+  height: .15rem;
+  background: rgba(255,241,218,.025);
+  border-radius: .08rem;
+  overflow: hidden;
+}
+.ws-progress span {
+  display: block; height: 100%;
+  background: rgba(224,186,143,.12);
+  border-radius: .08rem;
+}
+
+/* ── Timeline ruler ── */
+.ws-tlruler {
+  display: flex; justify-content: space-between;
+}
+.ws-tlruler i {
+  width: 1px; height: .4rem;
+  background: rgba(255,241,218,.04);
+}
+.ws-tlruler__time {
+  font-family: "DM Mono", monospace;
+  font-size: .3rem;
+  color: rgba(255,241,218,.07);
+  display: block;
+  margin-top: .2rem;
+}
+
+/* ── End Cap ── */
+.ws-end {
+  position: absolute; left: 50%;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column;
+  align-items: center; gap: .5rem;
+  z-index: 2; opacity: .5;
+}
+.ws-end__line {
+  width: 1px; height: 3rem;
+  background: rgba(255,241,218,.04);
+}
+.ws-end__label {
+  font-family: "DM Mono", monospace;
+  font-size: .42rem;
+  letter-spacing: .2em;
+  color: rgba(255,241,218,.07);
+  text-transform: uppercase;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PARALLAX DEPTH LAYERS
+   ═══════════════════════════════════════════════════════════ */
+.ws-canvas > .ws-bg    { z-index: 0; }
+.ws-canvas > .ws-route { z-index: 1; }
+.ws-canvas > .ws-end   { z-index: 2; }
+.ws-canvas > .ws-node  { z-index: 3; }
+.ws-node__lines        { z-index: -1; }
+
+/* ═══════════════════════════════════════════════════════════
+   MICRO-ANIMATION KEYFRAMES
+   ═══════════════════════════════════════════════════════════ */
+@keyframes pulse-dot {
+  0%, 100% { opacity: .5; transform: translate(-50%, -50%) scale(1); }
+  50%      { opacity: .8; transform: translate(-50%, -50%) scale(1.25); }
+}
+@keyframes glow-pulse {
+  0%, 100% { opacity: .4; }
+  50%      { opacity: .7; }
+}
+@keyframes wave-move {
+  0%   { transform: translateY(0); }
+  50%  { transform: translateY(-.15rem); }
+  100% { transform: translateY(0); }
+}
+@keyframes draw-line {
+  from { stroke-dashoffset: 1000; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   REDUCED MOTION
+   ═══════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .ws-world { height: auto; min-height: 800vh; }
+  .ws-camera { position: relative; height: auto; overflow: visible; }
+  .ws-canvas { height: auto; transform: none !important; }
+  .ws-node {
+    position: relative; top: auto !important; left: auto !important;
+    width: auto; height: auto;
+    opacity: 1 !important; transform: none !important;
+    margin-bottom: 4rem; padding: 2rem 1rem;
+    display: grid; gap: 1rem;
+  }
+  .ws-route, .ws-node__dot, .ws-node__lines,
+  .ws-bg__marks, .ws-end, .ws-conn-label, .ws-annot,
+  .ws-sketch, .ws-thumb, .ws-flowarrow, .ws-filmstrip,
+  .ws-drive, .ws-markers, .ws-badge, .ws-eq, .ws-stereo,
+  .ws-cwheel, .ws-swatches, .ws-kf-grid, .ws-mpath,
+  .ws-progress, .ws-tlruler { display: none; }
+  .ws-node__num, .ws-node__title {
+    position: relative; left: auto !important; right: auto !important; top: auto !important;
+  }
+  .ws-panel, .ws-note {
+    position: relative; left: auto !important; right: auto !important; top: auto !important;
+    width: auto !important; max-width: 32rem;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MOBILE — Vertical Recompose
+   ═══════════════════════════════════════════════════════════ */
+@media (max-width: 680px) {
+  .ws-world { height: auto; min-height: 800vh; }
+  .ws-camera { position: relative; height: auto; overflow: visible; }
+  .ws-canvas { height: auto; transform: none !important; }
+  .ws-node {
+    position: relative; top: auto !important; left: auto !important;
+    width: auto; height: auto;
+    opacity: 1 !important; transform: none !important;
+    margin: 0 auto 3rem; padding: 2rem 1rem;
+    display: flex; flex-direction: column; gap: 1rem;
+    max-width: 32rem;
+  }
+  .ws-route, .ws-node__dot, .ws-node__lines,
+  .ws-bg__marks, .ws-end, .ws-conn-label, .ws-annot,
+  .ws-sketch, .ws-thumb, .ws-flowarrow, .ws-filmstrip,
+  .ws-drive, .ws-markers, .ws-badge, .ws-eq, .ws-stereo,
+  .ws-cwheel, .ws-swatches, .ws-kf-grid, .ws-mpath,
+  .ws-progress, .ws-tlruler { display: none; }
+  .ws-node__num, .ws-node__title {
+    position: relative; left: auto !important; right: auto !important; top: auto !important;
+    text-align: center;
+  }
+  .ws-node__num { font-size: 2rem; }
+  .ws-node__title { font-size: 1.4rem; margin-bottom: .5rem; }
+  .ws-panel, .ws-note {
+    position: relative; left: auto !important; right: auto !important; top: auto !important;
+    width: auto !important; margin-bottom: .5rem;
+  }
+  .ws-panel { order: 0; }
+  .ws-note {
+    border-left: none;
+    border-top: 1px solid rgba(255,241,218,.05);
+    padding-top: .6rem;
+  }
+  .ws-panel__tl-bar { height: .6rem; }
+  .ws-panel__wave { height: 1.5rem; }
+}
